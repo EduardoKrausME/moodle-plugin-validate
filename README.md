@@ -222,6 +222,31 @@ Exit codes:
 2  Invalid arguments or runtime error
 ```
 
+### Mustache URL attributes
+
+The `mustacheurl` rule accepts ordinary escaped interpolation in quoted HTML
+`href` and `src` attributes, including mixed literal/variable URLs. Pass a raw
+URL to Mustache (for example, `moodle_url::out(false)`) and render it as
+`href="{{url}}"`. HTML escaping writes query separators as `&amp;`, which the
+HTML parser decodes back to `&` in the attribute value. Percent-encoded
+signatures, query parameter order and values are not rewritten by the rule.
+
+Triple braces and ampersand interpolation bypass escaping. In quoted URL
+attributes they produce a security warning, because a static template scan
+cannot prove whether the producer already escaped the value for that exact
+HTML context. Prefer normal escaped interpolation and do not pre-escape it.
+Unquoted dynamic URL attributes are errors: HTML escaping alone does not
+protect whitespace and other unquoted attribute delimiters. Use quoted
+attributes with normal interpolation.
+
+The check recognizes delimiter changes (including Moodle App templates),
+ignores comments and raw-text element bodies, and does not treat `data-src`,
+`data-href` or Angular bindings as ordinary HTML URL attributes. It is a
+static check, not a complete HTML/Mustache parser or security audit:
+validate allowed URL schemes and provider origins separately, and do not
+assume HTML escaping makes an arbitrary URL safe. Use
+`--ignore=mustacheurl` only for explicitly reviewed exceptions.
+
 ## PHP library API
 
 Integrations that already run in PHP should not execute the CLI and parse its text output. Load the library and consume the structured result directly:
