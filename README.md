@@ -27,6 +27,12 @@ Moodle automatically discovers and includes `styles.css` in the root of each plu
 
 Use `--ignore=css` only when these checks must be intentionally disabled.
 
+### Direct request superglobal access
+
+The `direct_superglobal_access` rule rejects direct PHP access to `$_POST`, `$_GET` and `$_REQUEST` in first-party PHP files, including nested subplugins. Findings are errors and fail CI; this rule cannot be disabled with `--ignore`.
+
+Use Moodle's typed parameter APIs or validate structured data returned by `data_submitted()`. The tokenizer ignores comments and literal string examples, but detects actual variable interpolation, reads and writes. Other superglobals are outside the scope of this rule. Third-party dependency directories and symbolic links are not scanned.
+
 ### Language strings
 
 The base language file is validated against Moodle metadata:

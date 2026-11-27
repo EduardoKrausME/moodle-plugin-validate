@@ -46,6 +46,17 @@ final class Guidance {
             ];
         }
 
+        if ($check->rule === "direct_superglobal_access") {
+            return [
+                "explanation" =>
+                    "Direct request superglobal access bypasses Moodle's normal parameter cleaning and type validation.",
+                "howToFix" =>
+                    "Use required_param(), optional_param(), required_param_array() or optional_param_array() "
+                    . "with the appropriate PARAM_* type, or data_submitted() followed by explicit validation "
+                    . "for structured form data. Preserve authentication, capabilities and sesskey checks.",
+            ];
+        }
+
         if ($check->rule === 'amd') {
             return [
                 'explanation' =>

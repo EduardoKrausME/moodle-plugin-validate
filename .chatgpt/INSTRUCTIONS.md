@@ -162,6 +162,7 @@ At the time this instruction was written, the registered validation areas includ
 - activity module backup and restore;
 - database references;
 - external APIs;
+- direct request superglobal access (`$_POST`, `$_GET`, `$_REQUEST` is prohibited; use Moodle parameter APIs or explicitly validated `data_submitted()` instead);
 - subplugins;
 - capabilities;
 - message providers;

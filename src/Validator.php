@@ -9,6 +9,7 @@ use EduardoKraus\MoodleStringValidate\Rule\AmdModulesRule;
 use EduardoKraus\MoodleStringValidate\Rule\CacheRule;
 use EduardoKraus\MoodleStringValidate\Rule\CssRule;
 use EduardoKraus\MoodleStringValidate\Rule\DbReferencesRule;
+use EduardoKraus\MoodleStringValidate\Rule\DirectSuperglobalAccessRule;
 use EduardoKraus\MoodleStringValidate\Rule\ExternalApiRule;
 use EduardoKraus\MoodleStringValidate\Rule\GetStringRule;
 use EduardoKraus\MoodleStringValidate\Rule\InstallXmlHeaderRule;
@@ -52,6 +53,7 @@ final class Validator {
             new ModBackupRestoreRule(),
             new DbReferencesRule(),
             new ExternalApiRule(),
+            new DirectSuperglobalAccessRule(),
             new SubpluginRule(),
             new AccessRule(),
             new MessageProviderRule(),
