@@ -68,6 +68,32 @@ PHPFILE;
         static fn(Check $check): bool => $check->rule === "direct_superglobal_access"));
     requestSuperglobalAssert(count($registered) === 6, "Rule must be registered in the default validator.");
 
+    // Allow only the Moodle PHPUnit fixture that seeds the current session key.
+    mkdir($root . "/tests", 0777, true);
+    $fixture = <<<'PHPFILE'
+<?php
+$_POST["sesskey"] = sesskey();
+$_POST['sesskey'] = sesskey();
+PHPFILE;
+    file_put_contents($root . "/tests/session_test.php", $fixture);
+    requestSuperglobalAssert(count($validator->validate($root)) === 6, "Session fixtures in test files must pass.");
+
+    file_put_contents($root . "/classes/session.php", $fixture);
+    requestSuperglobalAssert(count($validator->validate($root)) === 8, "Session fixtures in production code must fail.");
+    unlink($root . "/classes/session.php");
+
+    file_put_contents($root . "/tests/session_test.php", <<<'PHPFILE'
+<?php
+$_POST["sesskey"] = sesskey();
+$key = $_POST["sesskey"];
+$_POST["sesskey"] = $untrusted;
+$_POST["id"] = 1;
+$id = $_GET["id"];
+PHPFILE
+    );
+    requestSuperglobalAssert(count($validator->validate($root)) === 10, "Other test superglobal accesses must fail.");
+    unlink($root . "/tests/session_test.php");
+
     // This prohibition is not a configurable exception.
     requestSuperglobalAssert(count($validator->validate($root, "en", true, ["direct_superglobal_access"])) === 6,
         "Direct request access must not be suppressed by --ignore.");

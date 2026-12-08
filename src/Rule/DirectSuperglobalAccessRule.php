@@ -31,15 +31,18 @@ final class DirectSuperglobalAccessRule implements RuleInterface {
                 continue;
             }
 
+            $relative = $context->relative($file);
+            $istest = preg_match('~(?:^|/)tests/(?:[^/]+/)*[^/]+_test\.php$~', $relative) === 1;
+            $tokens = array_values(array_filter(token_get_all($source), static function ($token): bool {
+                return !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true);
+            }));
             $previous = null;
-            foreach (token_get_all($source) as $token) {
-                if (is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
-                    continue;
-                }
+            foreach ($tokens as $index => $token) {
                 // A class static property is not a PHP superglobal.
                 $staticproperty = is_array($previous) && $previous[0] === T_DOUBLE_COLON;
                 if (!$staticproperty && is_array($token) && $token[0] === T_VARIABLE
-                    && in_array($token[1], ['$_POST', '$_GET', '$_REQUEST'], true)) {
+                    && in_array($token[1], ['$_POST', '$_GET', '$_REQUEST'], true)
+                    && !($istest && $this->isSesskeyFixture($tokens, $index))) {
                     $checks[] = new Check(
                         false,
                         $this->name(),
@@ -55,6 +58,21 @@ final class DirectSuperglobalAccessRule implements RuleInterface {
 
         return $checks ?: [new Check(true, $this->name(), ".", 1, "",
             "No direct access to prohibited PHP request superglobals was detected.")];
+    }
+
+    /**
+     * PHPUnit can seed the request with the current session key, without reading user input.
+     * Only the exact assignment to the POST sesskey is allowed in test files.
+     *
+     * @param array $tokens Significant PHP tokens.
+     * @param int $index Index of the superglobal token.
+     */
+    private function isSesskeyFixture(array $tokens, int $index): bool {
+        $parts = array_map(static function ($token): string {
+            return is_array($token) ? $token[1] : $token;
+        }, array_slice($tokens, $index, 9));
+        return $parts === ['$_POST', '[', '"sesskey"', ']', '=', 'sesskey', '(', ')', ';']
+            || $parts === ['$_POST', '[', "'sesskey'", ']', '=', 'sesskey', '(', ')', ';'];
     }
 
     /** @return string[] */
