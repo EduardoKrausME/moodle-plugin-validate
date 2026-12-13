@@ -231,7 +231,9 @@ def normalize_content(content: str, *, filename: Path) -> str:
                 f"{filename}: unsupported $string syntax on line {index + 1}."
             )
 
-    entries.sort(key=lambda entry: (entry.key.casefold(), entry.key))
+    # Match PHP strcmp() and Moodle Code Checker's SORT_STRING ordering.
+    # Compare UTF-8 bytes without folding case or changing language keys.
+    entries.sort(key=lambda entry: entry.key.encode("utf-8"))
 
     output: list[str] = list(prefix)
     for entry in entries:
